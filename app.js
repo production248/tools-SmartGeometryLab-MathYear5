@@ -23,7 +23,6 @@ const I18N = {
   customHelp: ml("Tetapkan ukuran untuk demonstrasi kelas. Medan berubah mengikut alat.", "为课堂示范设置数值；项目会随工具改变。", "Set values for a class demonstration. Fields change with the tool."),
   cancel: ml("Batal", "取消", "Cancel"),
   useSettings: ml("Gunakan tetapan", "使用设置", "Use settings"),
-  howTo: ml("Cara guna", "怎样使用", "How to use"),
   stepObserve: ml("Perhatikan bentuk", "仔细观察", "Observe"),
   stepTry: ml("Gerakkan & bina", "移动与构造", "Move & build"),
   stepCheck: ml("Ukur perubahan", "测量变化", "Measure changes"),
@@ -205,14 +204,15 @@ const GUIDES = {
     ml("Bandingkan jumlah dan setiap sudut.", "比较内角和与每个内角。", "Compare the sum with each angle.")
   ],
   compositeArea: [
-    ml("Ubah bentuk besar.", "改变大图形尺寸。", "Change the outer shape."),
-    ml("Ubah potongan berlabel merah.", "改变红色标示的切除部分。", "Change the red-labelled cut-out."),
-    ml("Tolak luas potongan.", "减去切除部分的面积。", "Subtract the cut-out area.")
+    ml("Ubah lebar dan tinggi segi empat tepat luar.", "改变外面长方形的宽和高。", "Change the outer rectangle width and height."),
+    ml("Ubah lebar dan tinggi bahagian potongan yang berlabel merah.", "改变红色标注的切除部分的宽和高。", "Change the red-labelled cut-out width and height."),
+    ml("Baca pengiraan luas. Tolak luas bahagian potongan daripada luas segi empat tepat luar.", "读一读面积算式。用外面长方形的面积减去切除部分的面积。", "Read the area calculation. Subtract the area of the cut-out from the area of the outer rectangle.")
   ],
   compositeVolume: [
-    ml("Kenal pasti kuboid A dan B.", "先看清长方体 A 和 B。", "Identify cuboids A and B."),
-    ml("Ubah ukuran yang ditulis pada bentuk.", "改变图中写出的尺寸。", "Change the dimensions written on the solids."),
-    ml("Pisahkan dan jumlahkan dua isi padu.", "分开并把两个体积相加。", "Separate and add the two volumes.")
+    ml("Kenal pasti kuboid A dan B.", "识别长方体 A 和 B", "Identify cuboids A and B."),
+    ml("Gunakan peluncur untuk mengubah Panjang, Lebar dan Tinggi kuboid A dan B.", "用滑块改变长方体 A 和 B 的长、宽和高。", "Use the sliders to change the length, width, and height of cuboids A and B."),
+    ml("Gerakkan peluncur Pisahkan bentuk untuk melihat kedua-dua kuboid secara berasingan.", "移动“分开立体”滑块，看看分开后的两个长方体。", "Move the Separate solids slider to see the two cuboids apart."),
+    ml("Baca isi padu kuboid A dan B. Tambah kedua-dua nilai untuk mendapat Jumlah isi padu.", "读出长方体 A 和 B 的体积。把两个体积加起来，得到体积总和。", "Read the volumes of cuboids A and B. Add them to find the total volume.")
   ],
   circleLab: [
     ml("Jarum jangka kekal pada pusat O.", "圆规针尖固定在圆心 O。", "The compass needle stays at centre O."),
@@ -271,7 +271,6 @@ const els = {
   title: document.querySelector("#activityTitle"),
   badge: document.querySelector("#gradeBadge"),
   challenge: document.querySelector("#challengePanel"),
-  guide: document.querySelector("#toolGuide"),
   stage: document.querySelector("#visualStage"),
   controls: document.querySelector("#controlArea"),
   summary: document.querySelector("#liveSummary"),
@@ -327,6 +326,106 @@ function beep(kind = "tap") {
   });
 }
 
+
+const guideLanguage = () => state.lang === "ms" ? "bm" : state.lang;
+
+function guideNarration(id) {
+  return Object.fromEntries(["bm", "zh", "en"].map(lang => [
+    lang,
+    new URL(`assets/operation-guide/voices/${lang}/contextual/${id}.mp3`, document.baseURI).href
+  ]));
+}
+
+function geometryGuideStep(id, target, titles, bodies) {
+  return {
+    id,
+    target,
+    content: {
+      bm: { title: titles.ms, body: bodies.ms },
+      zh: { title: titles.zh, body: bodies.zh },
+      en: { title: titles.en, body: bodies.en }
+    }
+  };
+}
+
+const YEAR5_GUIDE_STEPS = {
+  polygonLab: [
+    geometryGuideStep("polygon-sides", "#polySides",
+      ml("Ubah bilangan sisi", "改变边数", "Change the number of sides"), GUIDES.polygonLab[0]
+    ),
+    geometryGuideStep("polygon-vertices", "#polygonAngleLabels",
+      ml("Baca sudut pada bucu", "读取顶点旁的角度", "Read the vertex angles"), GUIDES.polygonLab[1]
+    ),
+    geometryGuideStep("polygon-compare", "#visualStage .metric-row",
+      ml("Bandingkan sudut", "比较内角", "Compare angles"), GUIDES.polygonLab[2]
+    )
+  ],
+  compositeArea: [
+    geometryGuideStep("composite-area-outer", "#compositeAreaOuter",
+      ml("Ubah bentuk besar", "改变大图形尺寸", "Change the outer shape"), GUIDES.compositeArea[0]
+    ),
+    geometryGuideStep("composite-area-cutout", "#compositeAreaCutout",
+      ml("Ubah potongan", "改变切除部分", "Change the cut-out"), GUIDES.compositeArea[1]
+    ),
+    geometryGuideStep("composite-area-subtract", "#visualStage .formula-card",
+      ml("Tolak luas potongan", "减去切除部分的面积", "Subtract the cut-out area"), GUIDES.compositeArea[2]
+    )
+  ],
+  compositeVolume: [
+    geometryGuideStep("composite-volume-identify", "#visualStage .iso-svg",
+      ml("Kenal pasti kuboid", "找出长方体", "Identify the cuboids"), GUIDES.compositeVolume[0]
+    ),
+    geometryGuideStep("composite-volume-dimensions", "#compositeVolumeDimensions",
+      ml("Ubah ukuran", "改变尺寸", "Change the dimensions"), GUIDES.compositeVolume[1]
+    ),
+    geometryGuideStep("composite-volume-separate", "#cvExplode",
+      ml("Pisahkan kuboid", "分开长方体", "Separate the cuboids"), GUIDES.compositeVolume[2]
+    ),
+    geometryGuideStep("composite-volume-total", "#visualStage .metric-row",
+      ml("Cari jumlah isi padu", "求体积总和", "Find the total volume"), GUIDES.compositeVolume[3]
+    )
+  ]
+};
+
+let operationGuide;
+let configuredGuideActivity;
+
+function getActivityGuideSteps() {
+  return (YEAR5_GUIDE_STEPS[state.activity] || [])
+    .map(step => ({ ...step, narration: guideNarration(step.id) }));
+}
+
+function refreshOperationGuideSteps() {
+  if (!operationGuide || configuredGuideActivity === state.activity) return;
+  operationGuide.close("activity-changed");
+  operationGuide.configure({ steps: getActivityGuideSteps() });
+  configuredGuideActivity = state.activity;
+}
+
+async function initOperationGuide() {
+  try {
+    await import("./shared-components-loader.js");
+    const sharedGuide = await window.EdCloudOperationGuideReady;
+    if (!sharedGuide?.mount) return;
+    operationGuide = sharedGuide.mount({
+      guideId: "math-y5-smart-geometry-lab",
+      language: guideLanguage(),
+      soundEnabled: state.sound,
+      dockOffset: { right: 16, bottom: 20, mobileRight: 10, mobileBottom: 20 },
+      steps: getActivityGuideSteps()
+    });
+    configuredGuideActivity = state.activity;
+    operationGuide.addEventListener("guide-closed", event => {
+      if (event.detail.reason === "escape" &&
+          (document.activeElement === document.body || document.activeElement === operationGuide)) {
+        operationGuide.shadowRoot?.querySelector(".actor-button")?.focus({ preventScroll: true });
+      }
+    });
+  } catch (error) {
+    console.warn("Shared operation guide failed to initialize.", error);
+  }
+}
+
 function applyStaticLanguage() {
   document.documentElement.lang = state.lang === "zh" ? "zh-Hans" : state.lang;
   document.querySelectorAll("[data-i18n]").forEach(node => {
@@ -351,13 +450,6 @@ function setChallenge(title, subtitle) {
 function setSummary(html, type = "neutral") {
   els.summary.className = "feedback " + type;
   els.summary.innerHTML = html;
-}
-
-function renderGuide() {
-  const steps = GUIDES[state.activity] || [];
-  els.guide.innerHTML = "<div class=\"tool-guide-title\">🖐 " + tr("howTo") + "</div><div class=\"tool-guide-steps\">" +
-    steps.map((step, index) => "<div class=\"tool-guide-step\"><b>" + (index + 1) + "</b><span>" + loc(step) + "</span></div>").join("") +
-    "</div>";
 }
 
 function rangeControl(id, label, min, max, step, value, unit = "") {
@@ -515,7 +607,6 @@ function randomizeCurrent() {
 
 function renderTool() {
   updateMeta();
-  renderGuide();
   const renderers = {
     shapeExplorer: renderShapeExplorer,
     netBuilder: renderNetBuilder,
@@ -534,6 +625,7 @@ function renderTool() {
     circleLab: renderCircleLab
   };
   renderers[state.activity]();
+  refreshOperationGuideSteps();
 }
 
 function shapeSvg(shape, rotation, property = 0) {
@@ -1804,7 +1896,7 @@ function renderPolygonLab() {
     return "<polygon points=\"250,150 " + point.join(",") + " " + next.join(",") + "\" fill=\"" + (index % 2 ? "rgba(128,98,198,.16)" : "rgba(19,139,117,.16)") + "\" stroke=\"#9e8a68\" stroke-width=\"1\"/>";
   }).join("") : "";
   setChallenge(t.sides + " " + tr("sides") + " · " + each.toFixed(each % 1 ? 1 : 0) + "°", state.grade === 6 ? loc(ml("Garis dari satu titik membahagikan poligon kepada segi tiga.", "从一个顶点画出的线把多边形分成三角形。", "Lines from one vertex divide the polygon into triangles.")) : loc(ml("Semua sudut pedalaman poligon sekata adalah sama.", "正多边形的所有内角都相等。", "All interior angles of a regular polygon are equal.")));
-  els.stage.innerHTML = "<div class=\"polygon-wrap\"><svg class=\"geometry-svg\" viewBox=\"0 0 500 300\">" + triangles + "<polygon class=\"shape-fill\" points=\"" + pointsAttr(points) + "\" fill-opacity=\".62\"/>" + angleLabels + "<circle cx=\"250\" cy=\"150\" r=\"5\" fill=\"#ba3f45\"/><text class=\"diagram-label\" x=\"250\" y=\"170\" text-anchor=\"middle\">" + t.sides + " " + tr("sides") + "</text></svg><div class=\"metric-row\">" + metric(tr("sides"), t.sides) + metric(loc(ml("Jumlah sudut", "内角和", "Angle sum")), sum + "°") + metric(loc(ml("Setiap sudut", "每个内角", "Each angle")), each.toFixed(each % 1 ? 1 : 0) + "°", true) + "</div></div>";
+  els.stage.innerHTML = "<div class=\"polygon-wrap\"><svg class=\"geometry-svg\" viewBox=\"0 0 500 300\">" + triangles + "<polygon class=\"shape-fill\" points=\"" + pointsAttr(points) + "\" fill-opacity=\".62\"/>" + "<g id=\"polygonAngleLabels\">" + angleLabels + "</g><circle cx=\"250\" cy=\"150\" r=\"5\" fill=\"#ba3f45\"/><text class=\"diagram-label\" x=\"250\" y=\"170\" text-anchor=\"middle\">" + t.sides + " " + tr("sides") + "</text></svg><div class=\"metric-row\">" + metric(tr("sides"), t.sides) + metric(loc(ml("Jumlah sudut", "内角和", "Angle sum")), sum + "°") + metric(loc(ml("Setiap sudut", "每个内角", "Each angle")), each.toFixed(each % 1 ? 1 : 0) + "°", true) + "</div></div>";
   els.controls.innerHTML = "<div class=\"range-grid\">" + rangeControl("polySides", tr("sides"), 3, 8, 1, t.sides) + rangeControl("polyRotation", loc(ml("Putaran", "旋转", "Rotation")), -30, 30, 1, t.rotation, "°") + "</div><div class=\"board-actions\">" + randomButton() + "</div>";
   setSummary("(" + t.sides + " − 2) × 180° = <strong>" + sum + "°</strong> · " + sum + "° ÷ " + t.sides + " = <strong>" + each.toFixed(each % 1 ? 1 : 0) + "°</strong>");
   document.querySelector("#polySides").addEventListener("input", event => { t.sides = Number(event.target.value); renderTool(); });
@@ -1824,7 +1916,7 @@ function renderCompositeArea() {
   const perimeter = 2 * (t.width + t.height);
   setChallenge(tr("area") + ": " + area + " cm²", loc(ml("Luas besar ditolak luas bahagian yang dipotong.", "大长方形面积减去切除部分面积。", "Subtract the cut-out area from the large rectangle.")));
   els.stage.innerHTML = "<div class=\"measure-board\"><svg class=\"geometry-svg\" viewBox=\"0 0 440 280\"><path class=\"shape-fill\" d=\"" + path + "\"/><rect x=\"" + (x + w - cw) + "\" y=\"" + y + "\" width=\"" + cw + "\" height=\"" + ch + "\" fill=\"rgba(186,63,69,.12)\" stroke=\"#ba3f45\" stroke-width=\"3\" stroke-dasharray=\"7 5\"/><text class=\"diagram-label\" x=\"220\" y=\"" + (y + h + 24) + "\" text-anchor=\"middle\">" + tr("width") + " = " + t.width + " cm</text><text class=\"diagram-label\" x=\"" + (x - 25) + "\" y=\"" + (y + h/2) + "\" text-anchor=\"middle\" transform=\"rotate(-90 " + (x - 25) + " " + (y + h/2) + ")\">" + tr("height") + " = " + t.height + " cm</text><text class=\"diagram-label accent\" x=\"" + (x + w - cw/2) + "\" y=\"" + (y + Math.max(18, ch/2)) + "\" text-anchor=\"middle\">" + loc(ml("potong", "切除", "cut")) + " " + t.cutWidth + " × " + t.cutHeight + " cm</text></svg><div class=\"formula-card\"><span>" + tr("area") + "</span><strong>" + area + " cm²</strong><span>(" + t.width + " × " + t.height + ") − (" + t.cutWidth + " × " + t.cutHeight + ")</span><span>" + tr("perimeter") + ": <b>" + perimeter + " cm</b></span></div></div>";
-  els.controls.innerHTML = "<div class=\"range-grid\">" + rangeControl("compWidth", loc(ml("Lebar besar", "大图形宽", "Outer width")), 6, 12, 1, t.width, " cm") + rangeControl("compHeight", loc(ml("Tinggi besar", "大图形高", "Outer height")), 4, 9, 1, t.height, " cm") + rangeControl("cutWidth", loc(ml("Lebar potongan", "切除宽", "Cut-out width")), 1, Math.max(1,t.width-1), 1, t.cutWidth, " cm") + rangeControl("cutHeight", loc(ml("Tinggi potongan", "切除高", "Cut-out height")), 1, Math.max(1,t.height-1), 1, t.cutHeight, " cm") + "</div><div class=\"board-actions\">" + randomButton() + "</div>";
+  els.controls.innerHTML = "<div id=\"compositeAreaOuter\" class=\"range-grid\">" + rangeControl("compWidth", loc(ml("Lebar besar", "大图形宽", "Outer width")), 6, 12, 1, t.width, " cm") + rangeControl("compHeight", loc(ml("Tinggi besar", "大图形高", "Outer height")), 4, 9, 1, t.height, " cm") + "</div><div id=\"compositeAreaCutout\" class=\"range-grid\" style=\"margin-top:10px\">" + rangeControl("cutWidth", loc(ml("Lebar potongan", "切除宽", "Cut-out width")), 1, Math.max(1,t.width-1), 1, t.cutWidth, " cm") + rangeControl("cutHeight", loc(ml("Tinggi potongan", "切除高", "Cut-out height")), 1, Math.max(1,t.height-1), 1, t.cutHeight, " cm") + "</div><div class=\"board-actions\">" + randomButton() + "</div>";
   setSummary(t.width + " × " + t.height + " − " + t.cutWidth + " × " + t.cutHeight + " = <strong>" + area + " cm²</strong>");
   [["#compWidth","width"],["#compHeight","height"],["#cutWidth","cutWidth"],["#cutHeight","cutHeight"]].forEach(item => document.querySelector(item[0]).addEventListener("input", event => { t[item[1]] = Number(event.target.value); renderTool(); }));
   document.querySelector("#randomExample").addEventListener("click", randomizeCurrent);
@@ -1854,7 +1946,7 @@ function renderCompositeVolume() {
   const solidLabels = "<text class=\"diagram-label accent\" x=\"300\" y=\"292\" text-anchor=\"middle\">A · " + t.l1 + " × " + t.w1 + " × " + t.h1 + " cm</text><text class=\"diagram-label accent\" x=\"" + topLabelX + "\" y=\"" + topLabelY + "\" text-anchor=\"middle\">B · " + t.l2 + " × " + t.w2 + " × " + t.h2 + " cm</text>";
   setChallenge(tr("volume") + ": " + total + " cm³", loc(ml("Jumlahkan isi padu dua kuboid.", "把两个长方体的体积相加。", "Add the volumes of the two cuboids.")));
   els.stage.innerHTML = "<div class=\"stage-stack\"><svg class=\"iso-svg\" viewBox=\"0 0 620 330\">" + base + top + solidLabels + "</svg><div class=\"metric-row\">" + metric("A", v1 + " cm³") + metric("B", v2 + " cm³") + metric(loc(ml("Jumlah", "总和", "Total")), total + " cm³", true) + "</div></div>";
-  els.controls.innerHTML = "<div class=\"range-grid\">" + rangeControl("cvL1", "A · " + tr("length"), 2, 6, 1, t.l1) + rangeControl("cvW1", "A · " + tr("width"), 2, 5, 1, t.w1) + rangeControl("cvH1", "A · " + tr("height"), 1, 4, 1, t.h1) + rangeControl("cvL2", "B · " + tr("length"), 1, t.l1, 1, t.l2) + rangeControl("cvW2", "B · " + tr("width"), 1, t.w1, 1, t.w2) + rangeControl("cvH2", "B · " + tr("height"), 1, 4, 1, t.h2) + rangeControl("cvExplode", loc(ml("Pisahkan bentuk", "分开立体", "Separate solids")), 0, 100, 5, t.explode, "%") + "</div><div class=\"board-actions\">" + randomButton() + "</div>";
+  els.controls.innerHTML = "<div id=\"compositeVolumeDimensions\" class=\"range-grid\">" + rangeControl("cvL1", "A · " + tr("length"), 2, 6, 1, t.l1) + rangeControl("cvW1", "A · " + tr("width"), 2, 5, 1, t.w1) + rangeControl("cvH1", "A · " + tr("height"), 1, 4, 1, t.h1) + rangeControl("cvL2", "B · " + tr("length"), 1, t.l1, 1, t.l2) + rangeControl("cvW2", "B · " + tr("width"), 1, t.w1, 1, t.w2) + rangeControl("cvH2", "B · " + tr("height"), 1, 4, 1, t.h2) + "</div><div class=\"range-grid\" style=\"margin-top:10px\">" + rangeControl("cvExplode", loc(ml("Pisahkan bentuk", "分开立体", "Separate solids")), 0, 100, 5, t.explode, "%") + "</div><div class=\"board-actions\">" + randomButton() + "</div>";
   setSummary(v1 + " + " + v2 + " = <strong>" + total + " cm³</strong>");
   [["#cvL1","l1"],["#cvW1","w1"],["#cvH1","h1"],["#cvL2","l2"],["#cvW2","w2"],["#cvH2","h2"],["#cvExplode","explode"]].forEach(item => document.querySelector(item[0]).addEventListener("input", event => { t[item[1]] = Number(event.target.value); renderTool(); }));
   document.querySelector("#randomExample").addEventListener("click", randomizeCurrent);
@@ -2040,6 +2132,7 @@ els.useTeacher.addEventListener("click", applyTeacherSettings);
 
 document.querySelectorAll("[data-lang]").forEach(button => button.addEventListener("click", () => {
   state.lang = button.dataset.lang;
+  operationGuide?.setLanguage(guideLanguage());
   applyStaticLanguage();
   refreshNavigation({ keepActivity: true, keepTool: true });
   renderTool();
@@ -2047,6 +2140,7 @@ document.querySelectorAll("[data-lang]").forEach(button => button.addEventListen
 
 els.sound.addEventListener("click", () => {
   state.sound = !state.sound;
+  operationGuide?.setSoundEnabled(state.sound);
   els.sound.setAttribute("aria-pressed", String(state.sound));
   els.sound.querySelector("span:first-child").textContent = state.sound ? "🔊" : "🔇";
   applyStaticLanguage();
@@ -2093,3 +2187,4 @@ if (configuredGrade) document.body.classList.add("fixed-grade");
 applyStaticLanguage();
 refreshNavigation();
 renderTool();
+void initOperationGuide();

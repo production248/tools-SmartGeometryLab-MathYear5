@@ -107,8 +107,6 @@ body {
   box-shadow: 0 5px 0 rgba(74,33,11,.38), inset 0 0 0 3px rgba(255,255,255,.72);
 }
 .challenge-text { color: #4a210b; }
-.tool-guide { color: var(--ink); border-color: #d99c22; background: #fff4d8; }
-.tool-guide-step b { background: var(--yellow); }
 .visual-stage {
   min-height: 420px;
   color: var(--ink);
